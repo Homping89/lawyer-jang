@@ -71,6 +71,26 @@ h3{margin:0 0 6px;font-size:20px;line-height:1.45;font-weight:700}
 .tl span{flex:none;width:52px;font-size:14px;font-weight:700;color:var(--blue)}
 .tl b{display:block;font-size:16px;font-weight:700;line-height:1.5}
 .tl small{display:block;font-size:14px;color:var(--mute);line-height:1.5}
+.ph{position:relative}
+.rx{position:absolute;left:10px;right:10px;bottom:10px;display:flex;flex-wrap:wrap;gap:5px}
+.rx button{position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:5px;min-height:36px;padding:0 11px;border:0;border-radius:999px;background:rgba(255,255,255,.86);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#191f28;font:600 13px/1 "Noto Sans KR",sans-serif;letter-spacing:-.02em;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.12);transition:transform .15s,background .2s}
+.rx button:active{transform:scale(.92)}
+.rx button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.rx button.on{background:#3182f6;color:#fff}
+.rx .e{font-size:15px;display:inline-block}
+.rx .n{font-variant-numeric:tabular-nums}
+.rx .n:empty{display:none}
+.rx .like::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.9) 50%,transparent 70%);transform:translateX(-120%);animation:shine 2.6s ease-in-out infinite}
+@keyframes shine{0%,55%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+.rx .pop .e{animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.7) rotate(-12deg)}100%{transform:scale(1)}}
+.fly{position:fixed;z-index:20;pointer-events:none;font-size:24px;animation:fly 1.1s ease-out forwards}
+@keyframes fly{0%{opacity:1;transform:translate(0,0) scale(.6)}100%{opacity:0;transform:translate(var(--x),-150px) scale(1.3) rotate(var(--r))}}
+.spark{position:fixed;z-index:20;pointer-events:none;width:6px;height:6px;border-radius:50%;background:#ffd43b;animation:spark .7s ease-out forwards}
+@keyframes spark{to{opacity:0;transform:translate(var(--x),var(--y)) scale(.2)}}
+.toast{position:fixed;left:50%;bottom:28px;z-index:30;transform:translate(-50%,24px);opacity:0;padding:14px 22px;border-radius:999px;background:#191f28;color:#fff;font-weight:700;font-size:15px;white-space:nowrap;box-shadow:0 10px 30px rgba(0,0,0,.25);transition:opacity .25s,transform .35s cubic-bezier(.3,1.4,.5,1)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){.rx .like::after,.fly,.spark,.rx .pop .e{animation:none}.fly,.spark{display:none}}
 footer{padding-block:28px 48px;font-size:13px;color:var(--mute)}
 @media(max-width:420px){.wrap,.hero{padding-inline:20px}body{font-size:16px}}
 </style>
@@ -80,7 +100,15 @@ footer{padding-block:28px 48px;font-size:13px;color:var(--mute)}
 
 <main>
  <div class="wrap hero">
-  <img class="pic" src="photo.jpg" alt="장영인 변호사" width="1000" height="1316">
+  <div class="ph">
+   <img class="pic" src="photo.jpg" alt="장영인 변호사" width="1000" height="1316">
+   <div class="rx" aria-label="응원 남기기">
+    <button type="button" class="like" data-k="like" data-e="👍" data-b="578"><span class="e">👍</span>좋아요 <span class="n"></span></button>
+    <button type="button" data-k="best" data-e="🔥" data-b="0"><span class="e">🔥</span>최고예요 <span class="n"></span></button>
+    <button type="button" data-k="miss" data-e="🥹" data-b="0"><span class="e">🥹</span>보고싶어요 <span class="n"></span></button>
+    <button type="button" data-k="cheer" data-e="👏" data-b="0"><span class="e">👏</span>응원해요 <span class="n"></span></button>
+   </div>
+  </div>
   <p class="who">법률사무소 참 · 장영인 대표 변호사</p>
   <h1>IT·AI부터 제조까지,<br>직접 해 본 변호사가<br>알려주는 법</h1>
  </div>
@@ -141,5 +169,33 @@ footer{padding-block:28px 48px;font-size:13px;color:var(--mute)}
 </main>
 
 <footer class="wrap">© 법률사무소 참</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+{
+const KEY='rx-v1';
+let mine={};
+try{mine=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+const toast=document.getElementById('toast');
+let tt;
+const show=()=>{toast.textContent='짱변이 감동했어요! 🥹';toast.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove('show'),1800)};
+const paint=b=>{const n=+b.dataset.b+(mine[b.dataset.k]?1:0);b.querySelector('.n').textContent=n?n.toLocaleString('ko-KR'):'';b.classList.toggle('on',!!mine[b.dataset.k]);b.setAttribute('aria-pressed',mine[b.dataset.k]?'true':'false')};
+const burst=(b,e)=>{
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const r=b.getBoundingClientRect(),x=r.left+r.width/2,y=r.top;
+ for(let i=0;i<6;i++){const f=document.createElement('span');f.className='fly';f.textContent=e;f.style.left=(x-12)+'px';f.style.top=(y-10)+'px';f.style.setProperty('--x',(Math.random()*120-60)+'px');f.style.setProperty('--r',(Math.random()*60-30)+'deg');f.style.animationDelay=(i*60)+'ms';document.body.appendChild(f);setTimeout(()=>f.remove(),1400)}
+ for(let i=0;i<10;i++){const s=document.createElement('span');s.className='spark';const a=i/10*Math.PI*2;s.style.left=x+'px';s.style.top=(y+r.height/2)+'px';s.style.setProperty('--x',Math.cos(a)*48+'px');s.style.setProperty('--y',Math.sin(a)*48+'px');document.body.appendChild(s);setTimeout(()=>s.remove(),800)}
+};
+document.querySelectorAll('.rx button').forEach(b=>{
+ paint(b);
+ b.addEventListener('click',()=>{
+  mine[b.dataset.k]=1;
+  try{localStorage.setItem(KEY,JSON.stringify(mine))}catch(e){}
+  paint(b);
+  b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');
+  burst(b,b.dataset.e);show();
+ });
+});
+}
+</script>
 </body>
 </html>
