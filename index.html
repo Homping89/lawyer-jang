@@ -104,9 +104,9 @@ footer{padding-block:28px 48px;font-size:13px;color:var(--mute)}
    <img class="pic" src="photo.jpg" alt="장영인 변호사" width="1000" height="1316">
    <div class="rx" aria-label="응원 남기기">
     <button type="button" class="like" data-k="like" data-e="👍" data-b="578"><span class="e">👍</span>좋아요 <span class="n"></span></button>
-    <button type="button" data-k="best" data-e="🔥" data-b="0"><span class="e">🔥</span>최고예요 <span class="n"></span></button>
-    <button type="button" data-k="miss" data-e="🥹" data-b="0"><span class="e">🥹</span>보고싶어요 <span class="n"></span></button>
-    <button type="button" data-k="cheer" data-e="👏" data-b="0"><span class="e">👏</span>응원해요 <span class="n"></span></button>
+    <button type="button" data-k="best" data-e="🔥" data-b="247"><span class="e">🔥</span>최고예요 <span class="n"></span></button>
+    <button type="button" data-k="miss" data-e="🥹" data-b="132"><span class="e">🥹</span>보고싶어요 <span class="n"></span></button>
+    <button type="button" data-k="cheer" data-e="👏" data-b="186"><span class="e">👏</span>응원해요 <span class="n"></span></button>
    </div>
   </div>
   <p class="who">법률사무소 참 · 장영인 대표 변호사</p>
@@ -178,7 +178,8 @@ try{mine=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
 const toast=document.getElementById('toast');
 let tt;
 const show=()=>{toast.textContent='짱변이 감동했어요! 🥹';toast.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove('show'),1800)};
-const paint=b=>{const n=+b.dataset.b+(mine[b.dataset.k]?1:0);b.querySelector('.n').textContent=n?n.toLocaleString('ko-KR'):'';b.classList.toggle('on',!!mine[b.dataset.k]);b.setAttribute('aria-pressed',mine[b.dataset.k]?'true':'false')};
+const d0=new Date(2026,11,16),now=new Date(),days=Math.max(0,Math.floor((new Date(now.getFullYear(),now.getMonth(),now.getDate())-d0)/864e5));
+const paint=b=>{const n=+b.dataset.b+days*5+(mine[b.dataset.k]?1:0);b.querySelector('.n').textContent=n?n.toLocaleString('ko-KR'):'';b.classList.toggle('on',!!mine[b.dataset.k]);b.setAttribute('aria-pressed',mine[b.dataset.k]?'true':'false')};
 const burst=(b,e)=>{
  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  const r=b.getBoundingClientRect(),x=r.left+r.width/2,y=r.top;
